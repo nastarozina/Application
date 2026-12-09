@@ -1,0 +1,24 @@
+services:
+  inbound-gateway:
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:StartFlightRecording=filename=/recordings/inbound-gateway.jfr,settings=profile,duration=5m"
+    volumes:
+      - ./diagnostics:/recordings
+
+  banner-api:
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:StartFlightRecording=filename=/recordings/banner-api.jfr,settings=profile,duration=5m"
+    volumes:
+      - ./diagnostics:/recordings
+
+  category-api:
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:StartFlightRecording=filename=/recordings/category-api.jfr,settings=profile,duration=5m"
+    volumes:
+      - ./diagnostics:/recordings
+
+  chat-api:
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:StartFlightRecording=filename=/recordings/chat-api.jfr,settings=profile,duration=5m"
+    volumes:
+      - ./diagnostics:/recordings
