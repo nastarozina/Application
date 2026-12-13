@@ -57,13 +57,14 @@ paths:
     get:
       tags:
         - Categories
-      summary: Получить имена категорий по ID
+      summary: Получить категории по ID
+      description: Возвращает категории, сгруппированные по их идентификатору.
       operationId: getCategoriesNames
       parameters:
-        - name: categoriesId
+        - name: categoryId
           in: query
           required: true
-          description: Список ID категорий
+          description: Идентификатор категории. Параметр можно указать несколько раз.
           schema:
             type: array
             items:
@@ -72,16 +73,91 @@ paths:
           explode: true
       responses:
         '200':
-          description: Список имен категорий успешно получен
+          description: Категории успешно получены
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  $ref: '#/components/schemas/CategoryResponse'
+              example:
+                category-1:
+                  id: category-1
+                  name: Фрукты
+                  parentId: category-0
+
+  /api/category/childIds/{id}:
+    get:
+      tags:
+        - Categories
+      summary: Получить идентификаторы всех дочерних категорий
+      description: Возвращает идентификаторы всех потомков категории на всех уровнях вложенности.
+      operationId: getChildCategoryIds
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Идентификатор категории
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Идентификаторы дочерних категорий успешно получены
           content:
             application/json:
               schema:
                 type: array
                 items:
                   type: string
-              example:
-                - Фрукты
-                - Овощи
+
+  /api/category/directChildren/{id}:
+    get:
+      tags:
+        - Categories
+      summary: Получить непосредственные дочерние категории
+      operationId: getDirectChildren
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Идентификатор родительской категории
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Дочерние категории успешно получены
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryResponse'
+
+  /api/category/categories/{id}:
+    get:
+      tags:
+        - Categories
+      summary: Получить цепочку категорий
+      description: Возвращает цепочку от корневой категории до указанной.
+      operationId: getCategoryChain
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Идентификатор категории
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Цепочка категорий успешно получена
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryResponse'
+        '404':
+          description: Категория не найдена (CATEGORY_NOT_FOUND)
 
   /api/category/{id}:
     parameters:

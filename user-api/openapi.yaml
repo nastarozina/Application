@@ -1,0 +1,177 @@
+openapi: 3.0.3
+
+info:
+  title: User API
+  version: 1.0.0
+  description: API для работы с пользователями через Keycloak Admin API
+
+tags:
+  - name: Users
+    description: Операции с пользователями
+
+paths:
+  /api/user:
+    get:
+      tags:
+        - Users
+      summary: Получить всех пользователей
+      operationId: getAllUsers
+      responses:
+        '200':
+          description: Список пользователей успешно получен
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+
+    post:
+      tags:
+        - Users
+      summary: Создать пользователя
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+      responses:
+        '200':
+          description: Пользователь успешно создан
+
+  /api/user/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Идентификатор пользователя
+        schema:
+          type: string
+
+    get:
+      tags:
+        - Users
+      summary: Получить пользователя по ID
+      operationId: getUserById
+      responses:
+        '200':
+          description: Пользователь получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '404':
+          description: Пользователь не найден (USER_NOT_FOUND)
+
+    put:
+      tags:
+        - Users
+      summary: Обновить данные пользователя
+      operationId: updateUser
+      parameters:
+        - name: X-User-Id
+          in: header
+          required: true
+          description: Идентификатор пользователя, выполняющего запрос
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+      responses:
+        '200':
+          description: Данные пользователя успешно обновлены
+        '400':
+          description: Некорректный запрос, например отсутствует заголовок X-User-Id (INVALID_REQUEST)
+        '403':
+          description: Обновление чужого пользователя запрещено (USER_FORBIDDEN)
+        '404':
+          description: Пользователь не найден (USER_NOT_FOUND)
+
+    delete:
+      tags:
+        - Users
+      summary: Удалить пользователя
+      operationId: deleteUser
+      responses:
+        '200':
+          description: Пользователь успешно удалён
+        '404':
+          description: Пользователь не найден (USER_NOT_FOUND)
+
+components:
+  schemas:
+    UserResponse:
+      type: object
+      description: Данные пользователя
+      properties:
+        id:
+          type: string
+          example: user-1
+        email:
+          type: string
+          example: ivan@example.com
+        firstName:
+          type: string
+          example: Иван
+        lastName:
+          type: string
+          example: Иванов
+
+    UserCreateRequest:
+      type: object
+      description: Данные для создания пользователя
+      properties:
+        username:
+          type: string
+          example: ivan
+        email:
+          type: string
+          example: ivan@example.com
+        firstName:
+          type: string
+          example: Иван
+        lastName:
+          type: string
+          example: Иванов
+        enabled:
+          type: boolean
+          example: true
+        credentials:
+          type: array
+          description: Учётные данные пользователя
+          items:
+            $ref: '#/components/schemas/CredentialRepresentation'
+
+    UserUpdateRequest:
+      type: object
+      description: Данные для обновления пользователя
+      properties:
+        email:
+          type: string
+          example: ivan@example.com
+        firstName:
+          type: string
+          example: Иван
+        lastName:
+          type: string
+          example: Иванов
+
+    CredentialRepresentation:
+      type: object
+      description: Учётные данные пользователя
+      properties:
+        type:
+          type: string
+          example: password
+        value:
+          type: string
+          example: qwerty
+        temporary:
+          type: boolean
+          example: false
