@@ -29,9 +29,10 @@ public class ImageController {
     @PostMapping("/{bannerId}/images/{imageId}/complete")
     public void complete(
             @PathVariable String bannerId,
-            @PathVariable String imageId
+            @PathVariable String imageId,
+            @RequestHeader("X-User-Id") String userId
     ) {
-        imageService.completeUpload(bannerId, imageId);
+        imageService.completeUpload(bannerId, imageId, userId);
     }
 
     @DeleteMapping("/{bannerId}/images/{imageId}")

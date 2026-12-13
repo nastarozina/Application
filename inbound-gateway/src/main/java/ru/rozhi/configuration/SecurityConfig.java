@@ -10,6 +10,8 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.util.Locale;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -86,7 +88,7 @@ public class SecurityConfig {
 
 
     private void applyAccess(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizedUrl spec, String access) {
-        String a = access.toLowerCase().trim();
+        String a = access.toLowerCase(Locale.ROOT).trim();
 
         if (a.equals("permit")) {
             spec.permitAll();
@@ -96,7 +98,7 @@ public class SecurityConfig {
              spec.denyAll();
         } else if (a.startsWith("role:")) {
             String[] roles = a.substring(5).split(",");
-            for (int i = 0; i < roles.length; i++) roles[i] = roles[i].trim().toUpperCase();
+            for (int i = 0; i < roles.length; i++) roles[i] = roles[i].trim().toUpperCase(Locale.ROOT);
             spec.hasAnyRole(roles);
         } else if (a.startsWith("authority:")) {
             String[] auths = a.substring(10).split(",");

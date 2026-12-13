@@ -10,6 +10,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class CustomJwtAuthenticationConverter extends JwtAuthenticationConverter {
@@ -33,7 +34,7 @@ public class CustomJwtAuthenticationConverter extends JwtAuthenticationConverter
                 roles.stream()
                         .filter(String.class::isInstance)
                         .map(String.class::cast)
-                        .map(r -> new SimpleGrantedAuthority("ROLE_" + r.toUpperCase()))
+                        .map(r -> new SimpleGrantedAuthority("ROLE_" + r.toUpperCase(Locale.ROOT)))
                         .forEach(authorities::add);
             }
 
@@ -41,7 +42,7 @@ public class CustomJwtAuthenticationConverter extends JwtAuthenticationConverter
             List<String> roles = jwt.getClaim("roles");
             if (roles != null) {
                 roles.stream()
-                        .map(r -> new SimpleGrantedAuthority("ROLE_" + r.toUpperCase()))
+                        .map(r -> new SimpleGrantedAuthority("ROLE_" + r.toUpperCase(Locale.ROOT)))
                         .forEach(authorities::add);
             }
 
