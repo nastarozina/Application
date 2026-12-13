@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import ru.rozhi.controller.dto.UserCreateRequest;
 import ru.rozhi.controller.dto.UserResponse;
@@ -17,13 +17,14 @@ import ru.rozhi.service.UserService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/users")
 public class UserController {
+
+    private static final String USER_PATH = "/{id}";
 
     @Autowired
     private UserService userService;
 
-    @GetMapping("/{id}")
+    @GetMapping(USER_PATH)
     public UserResponse getUserById(@PathVariable String id) {
         return userService.getUserById(id);
     }
@@ -33,12 +34,16 @@ public class UserController {
         userService.createUser(user);
     }
 
-    @PutMapping("/{id}")
-    public void updateUser(@RequestBody UserUpdateRequest user, @PathVariable String id) {
-        userService.updateUser(id, user);
+    @PutMapping(USER_PATH)
+    public void updateUser(
+            @RequestBody UserUpdateRequest user,
+            @PathVariable String id,
+            @RequestHeader("X-User-Id") String userId
+    ) {
+        userService.updateUser(id, user, userId);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping(USER_PATH)
     public void deleteUser(@PathVariable String id) {
         userService.deleteUser(id);
     }

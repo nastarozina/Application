@@ -2,6 +2,7 @@ package ru.rozhi.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import ru.rozhi.exception.UserForbiddenException;
 import ru.rozhi.service.dto.KeycloakUserResponse;
 import ru.rozhi.client.KeycloakAdminClient;
 import ru.rozhi.controller.dto.UserCreateRequest;
@@ -28,15 +29,20 @@ public class UserService {
         return MapperUtils.getUserResponse(user);
     }
 
-    public void updateUser(String userId, UserUpdateRequest userToUpdate) {
+    public void updateUser(String id, UserUpdateRequest userToUpdate, String userId) {
         List<KeycloakUserResponse> users = keycloakAdminClient.getAllUsers();
         boolean userExists = users.stream()
-                .anyMatch(user -> user.id().equals(userId));
+                .anyMatch(user -> user.id().equals(id));
 
         if (!userExists) {
-            throw new UserNotFoundException(userId);
+            throw new UserNotFoundException(id);
         }
-        keycloakAdminClient.updateUser(userToUpdate, userId);
+
+        if (!id.equals(userId)) {
+            throw new UserForbiddenException(id);
+        }
+
+        keycloakAdminClient.updateUser(userToUpdate, id);
     }
 
     public void deleteUser(String userId) {

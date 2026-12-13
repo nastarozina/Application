@@ -58,6 +58,13 @@ spring:
               filters:
                 - StripPrefix=2
 
+            - id: user-gateway
+              uri: http://user-api
+              predicates:
+                - Path=/api/user/**
+              filters:
+                - StripPrefix=2
+
   security:
     oauth2:
       resourceserver:
@@ -76,6 +83,7 @@ security:
     - paths:
         - "/api/banner/**"
         - "/api/category/**"
+        - "/api/user/**"
       methods:
         - GET
       access: permit
@@ -102,6 +110,19 @@ security:
       methods:
         - POST
         - PUT
+        - DELETE
+      access: "role:ADMIN"
+
+    - paths:
+        - "/api/user/**"
+      methods:
+        - PUT
+      access: authenticated
+
+    - paths:
+        - "/api/user/**"
+      methods:
+        - POST
         - DELETE
       access: "role:ADMIN"
 
