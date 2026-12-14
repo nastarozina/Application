@@ -1,0 +1,291 @@
+openapi: 3.0.3
+
+info:
+  title: Chat API
+  version: 1.0.0
+  description: API для работы с чатами и сообщениями
+
+tags:
+  - name: Chats
+    description: Операции с чатами
+  - name: Messages
+    description: Операции с сообщениями
+
+paths:
+  /api/chat:
+    get:
+      tags:
+        - Chats
+      summary: Получить список чатов пользователя
+      description: |
+        Возвращает чаты пользователя, отсортированные по времени последнего
+        сообщения (сначала новые). Без параметра `until` возвращается первая
+        страница, с `until` — следующая.
+      operationId: getChats
+      parameters:
+        - $ref: '#/components/parameters/XUserIdHeader'
+        - name: until
+          in: query
+          required: false
+          description: Вернуть чаты с временем последнего сообщения меньше указанного (курсор пагинации)
+          schema:
+            type: string
+            format: date-time
+        - name: size
+          in: query
+          required: false
+          description: Максимальное количество чатов
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+      responses:
+        '200':
+          description: Список чатов успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatsResponse'
+        '400':
+          description: Некорректный запрос, например отсутствует заголовок X-User-Id (INVALID_REQUEST)
+
+  /api/chat/new:
+    get:
+      tags:
+        - Chats
+      summary: Получить чаты, обновлённые после указанного момента
+      description: Используется для пуллинга обновлений списка чатов.
+      operationId: getChatsUpdatedSince
+      parameters:
+        - $ref: '#/components/parameters/XUserIdHeader'
+        - name: since
+          in: query
+          required: true
+          description: Вернуть чаты с временем последнего сообщения больше указанного
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Список обновлённых чатов успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatsResponse'
+        '400':
+          description: Некорректный запрос, например отсутствует заголовок X-User-Id или параметр since (INVALID_REQUEST)
+
+  /api/chat/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/TargetUserId'
+      - $ref: '#/components/parameters/XUserIdHeader'
+
+    get:
+      tags:
+        - Chats
+      summary: Получить чат с пользователем
+      operationId: getChat
+      responses:
+        '200':
+          description: Чат получен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '400':
+          description: Некорректный запрос, например отсутствует заголовок X-User-Id (INVALID_REQUEST)
+        '404':
+          description: Чат не найден (CHAT_NOT_FOUND)
+
+  /api/chat/message/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/TargetUserId'
+      - $ref: '#/components/parameters/XUserIdHeader'
+
+    get:
+      tags:
+        - Messages
+      summary: Получить сообщения чата
+      description: |
+        Без параметра `lastMessageId` возвращаются последние сообщения, а чат
+        отмечается прочитанным. С `lastMessageId` — более старые сообщения,
+        предшествующие указанному.
+      operationId: getMessages
+      parameters:
+        - name: lastMessageId
+          in: query
+          required: false
+          description: Идентификатор последнего уже загруженного сообщения (курсор пагинации)
+          schema:
+            type: string
+        - name: size
+          in: query
+          required: false
+          description: Максимальное количество сообщений
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+      responses:
+        '200':
+          description: Сообщения успешно получены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagesResponse'
+        '400':
+          description: Некорректный запрос, например отсутствует заголовок X-User-Id (INVALID_REQUEST)
+        '404':
+          description: Чат не найден (CHAT_NOT_FOUND)
+
+    post:
+      tags:
+        - Messages
+      summary: Отправить сообщение
+      description: Если чата с пользователем ещё нет, он создаётся.
+      operationId: sendMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageRequest'
+      responses:
+        '200':
+          description: Сообщение отправлено
+        '400':
+          description: Некорректный запрос, например отсутствует заголовок X-User-Id (INVALID_REQUEST)
+
+  /api/chat/message/{userId}/new:
+    parameters:
+      - $ref: '#/components/parameters/TargetUserId'
+      - $ref: '#/components/parameters/XUserIdHeader'
+
+    get:
+      tags:
+        - Messages
+      summary: Получить сообщения, отправленные после указанного момента
+      description: Используется для пуллинга новых сообщений в открытом чате.
+      operationId: getMessagesSince
+      parameters:
+        - name: since
+          in: query
+          required: true
+          description: Вернуть сообщения, созданные после указанного момента
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Новые сообщения успешно получены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagesResponse'
+        '400':
+          description: Некорректный запрос, например отсутствует заголовок X-User-Id или параметр since (INVALID_REQUEST)
+        '404':
+          description: Чат не найден (CHAT_NOT_FOUND)
+
+components:
+  parameters:
+    XUserIdHeader:
+      name: X-User-Id
+      in: header
+      required: true
+      description: Идентификатор пользователя, выполняющего запрос
+      schema:
+        type: string
+
+    TargetUserId:
+      name: userId
+      in: path
+      required: true
+      description: Идентификатор собеседника
+      schema:
+        type: string
+
+  schemas:
+    ChatsResponse:
+      type: object
+      description: Список чатов пользователя
+      properties:
+        chats:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatResponse'
+
+    ChatResponse:
+      type: object
+      description: Данные чата
+      properties:
+        id:
+          type: string
+          example: chat-1
+        userId:
+          type: string
+          description: Идентификатор собеседника
+          example: user-2
+        lastMessagePreview:
+          type: string
+          nullable: true
+          example: Привет
+        lastMessageSenderId:
+          type: string
+          nullable: true
+          description: Идентификатор автора последнего сообщения
+          example: user-2
+        lastMessageAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: '2026-05-01T12:00:00Z'
+        unread:
+          type: boolean
+          description: Есть ли непрочитанное сообщение от собеседника
+          example: true
+
+    MessagesResponse:
+      type: object
+      description: Сообщения чата
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageResponse'
+        userId:
+          type: string
+          description: Идентификатор собеседника
+          example: user-2
+        chatId:
+          type: string
+          example: chat-1
+
+    MessageResponse:
+      type: object
+      description: Данные сообщения
+      properties:
+        id:
+          type: string
+          example: message-1
+        chatId:
+          type: string
+          example: chat-1
+        senderId:
+          type: string
+          example: user-2
+        text:
+          type: string
+          example: Привет
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-05-01T12:00:00Z'
+
+    MessageRequest:
+      type: object
+      description: Текст отправляемого сообщения
+      properties:
+        text:
+          type: string
+          example: Привет

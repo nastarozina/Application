@@ -8,6 +8,10 @@ info:
 tags:
   - name: Banners
     description: Операции с баннерами
+  - name: Banner images
+    description: Операции с изображениями баннеров
+  - name: Banner admin
+    description: Административные операции с баннерами
 
 paths:
   /api/banner:
@@ -15,7 +19,21 @@ paths:
       tags:
         - Banners
       summary: Получить все баннеры
+      description: При передаче `categoryId` дополнительно учитываются все дочерние категории.
       operationId: getAllBanners
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          description: Идентификатор категории, включая её дочерние категории
+          schema:
+            type: string
+        - name: ownerId
+          in: query
+          required: false
+          description: Идентификатор владельца объявления
+          schema:
+            type: string
       responses:
         '200':
           description: Список баннеров успешно получен
@@ -31,6 +49,13 @@ paths:
         - Banners
       summary: Создать баннер
       operationId: createBanner
+      parameters:
+        - name: X-User-Id
+          in: header
+          required: true
+          description: Идентификатор пользователя, выполняющего запрос
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -51,7 +76,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/BannerResponse'
         '400':
-          description: Некорректный запрос
+          description: Некорректный запрос, например не указан categoryId (INVALID_BANNER) или отсутствует заголовок X-User-Id (INVALID_REQUEST)
 
   /api/banner/{id}:
     parameters:
@@ -82,6 +107,13 @@ paths:
         - Banners
       summary: Обновить баннер
       operationId: updateBanner
+      parameters:
+        - name: X-User-Id
+          in: header
+          required: true
+          description: Идентификатор пользователя, выполняющего запрос
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -95,6 +127,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BannerResponse'
+        '403':
+          description: Обновление чужого объявления запрещено (BANNER_FORBIDDEN)
         '404':
           description: Баннер не найден
 
@@ -103,9 +137,18 @@ paths:
         - Banners
       summary: Удалить баннер
       operationId: deleteBanner
+      parameters:
+        - name: X-User-Id
+          in: header
+          required: true
+          description: Идентификатор пользователя, выполняющего запрос
+          schema:
+            type: string
       responses:
         '200':
           description: Баннер успешно удалён
+        '403':
+          description: Удаление чужого объявления запрещено (BANNER_FORBIDDEN)
         '404':
           description: Баннер не найден
 
@@ -122,6 +165,12 @@ paths:
           description: Идентификатор баннера
           schema:
             type: string
+        - name: X-User-Id
+          in: header
+          required: true
+          description: Идентификатор пользователя, выполняющего запрос
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -135,6 +184,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UploadUrlResponse'
+        '400':
+          description: Недопустимый тип изображения или отсутствует заголовок X-User-Id (INVALID_IMAGE, INVALID_REQUEST)
+        '403':
+          description: Загрузка изображений в чужое объявление запрещена (BANNER_FORBIDDEN)
         '404':
           description: Баннер не найден
 
@@ -157,6 +210,12 @@ paths:
           description: Идентификатор изображения
           schema:
             type: string
+        - name: X-User-Id
+          in: header
+          required: true
+          description: Идентификатор пользователя, выполняющего запрос
+          schema:
+            type: string
       responses:
         '200':
           description: Загрузка изображения подтверждена
@@ -165,8 +224,87 @@ paths:
             Возможные причины ошибки:
             - Размер загруженного изображения <= 0.
             - Загрузка изображений этого типа не разрешена.
+            - Отсутствует заголовок X-User-Id.
+        '403':
+          description: Изменение чужого объявления запрещено (BANNER_FORBIDDEN)
         '404':
           description: Баннер или изображение не найдены
+
+  /api/banner/{bannerId}/images/{imageId}:
+    delete:
+      tags:
+        - Banner images
+      summary: Удалить изображение баннера
+      operationId: deleteBannerImage
+      parameters:
+        - name: bannerId
+          in: path
+          required: true
+          description: Идентификатор баннера
+          schema:
+            type: string
+        - name: imageId
+          in: path
+          required: true
+          description: Идентификатор изображения
+          schema:
+            type: string
+        - name: X-User-Id
+          in: header
+          required: true
+          description: Идентификатор пользователя, выполняющего запрос
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Изображение удалено
+        '403':
+          description: Изменение чужого объявления запрещено (BANNER_FORBIDDEN)
+        '404':
+          description: Баннер или изображение не найдены
+
+  /api/banner/admin/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Идентификатор баннера
+        schema:
+          type: string
+
+    put:
+      tags:
+        - Banner admin
+      summary: Обновить баннер (администратор)
+      description: Обновление без проверки владельца объявления.
+      operationId: adminUpdateBanner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BannerRequest'
+      responses:
+        '200':
+          description: Баннер успешно обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BannerResponse'
+        '404':
+          description: Баннер не найден (BANNER_NOT_FOUND)
+
+    delete:
+      tags:
+        - Banner admin
+      summary: Удалить баннер (администратор)
+      description: Удаление без проверки владельца объявления.
+      operationId: adminDeleteBanner
+      responses:
+        '200':
+          description: Баннер успешно удалён
+        '404':
+          description: Баннер не найден (BANNER_NOT_FOUND)
 
 components:
   schemas:
@@ -177,9 +315,6 @@ components:
         name:
           type: string
           example: Ящик абрикосов
-        price:
-          type: integer
-          example: 500
         description:
           type: string
           example: Скидка до 50 процентов
@@ -197,19 +332,21 @@ components:
         name:
           type: string
           example: Ящик абрикосов
-        price:
-          type: integer
-          example: 500
         description:
           type: string
           example: Скидка до 50 процентов
-        categoryName:
-          type: string
-          example: Фрукты
+        categories:
+          type: array
+          description: Цепочка категорий от корневой до категории баннера
+          items:
+            $ref: '#/components/schemas/CategoryResponse'
         images:
           type: array
           items:
             $ref: '#/components/schemas/ImageDto'
+        ownerId:
+          type: string
+          example: user-1
 
     ImageDto:
       type: object
@@ -253,3 +390,18 @@ components:
           type: string
           format: uri
           example: http://localhost:8080/api/s3/banner/banner-1/image-1
+
+    CategoryResponse:
+      type: object
+      description: Данные категории
+      properties:
+        id:
+          type: string
+          example: category-1
+        name:
+          type: string
+          example: Фрукты
+        parentId:
+          type: string
+          nullable: true
+          example: category-root

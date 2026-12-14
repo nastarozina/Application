@@ -245,6 +245,30 @@ services:
       - infra-network
       - gateway-network
 
+  # ============================================================
+  # User API
+  # ============================================================
+
+  user-api:
+    image: user-api:0.1.0-SNAPSHOT
+    container_name: user-api
+    restart: unless-stopped
+
+    environment:
+      KEYCLOAK_URL: http://keycloak
+      KEYCLOAK_REALM: test
+      KEYCLOAK_CLIENT: auth-api
+      KEYCLOAK_CLIENT_SECRET: test-secret
+      SERVER_PORT: 80
+
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+    networks:
+      - keycloak-network
+      - gateway-network
+
 # ==============================================================
 # Volumes
 # ==============================================================

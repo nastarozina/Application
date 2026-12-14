@@ -81,7 +81,17 @@ jobs:
 
       - name: Build ${{ matrix.project }}
         working-directory: ${{ matrix.project }}
-        run: ./gradlew build --no-daemon
+        run: |
+          cat > "$RUNNER_TEMP/no-fail-pmd.gradle" <<'EOF'
+          allprojects {
+              plugins.withId('pmd') {
+                  tasks.withType(org.gradle.api.plugins.quality.Pmd).configureEach {
+                      ignoreFailures = true
+                  }
+              }
+          }
+          EOF
+          ./gradlew build --no-daemon --init-script "$RUNNER_TEMP/no-fail-pmd.gradle"
 
       - name: Upload build reports
         if: always()

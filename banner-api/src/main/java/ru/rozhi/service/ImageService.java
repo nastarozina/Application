@@ -15,10 +15,18 @@ import ru.rozhi.repository.model.ImageStatus;
 import ru.rozhi.service.dto.UploadedImageInfo;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class ImageService {
+
+    private static final Set<String> ALLOWED_IMAGE_TYPES = Set.of(
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+    );
 
     @Autowired
     private BannerRepository bannerRepository;
@@ -37,6 +45,10 @@ public class ImageService {
 
         if (!banner.getOwnerId().equals(userId)) {
             throw new BannerForbiddenException(bannerId);
+        }
+
+        if (isNotAllowedImage(request.contentType())) {
+            throw new InvalidImageException("Image content type is not allowed: " + request.contentType());
         }
 
         String imageId =
@@ -65,11 +77,16 @@ public class ImageService {
 
     public void completeUpload(
             String bannerId,
-            String imageId
+            String imageId,
+            String userId
     ) {
 
         Banner banner = bannerRepository.findById(bannerId)
                 .orElseThrow(() -> new BannerNotFoundException(bannerId));
+
+        if (!banner.getOwnerId().equals(userId)) {
+            throw new BannerForbiddenException(bannerId);
+        }
 
         Image image = banner.getImages()
                 .stream()
@@ -89,7 +106,7 @@ public class ImageService {
 
         String contentType = stat.contentType();
 
-        if (!isAllowedImage(contentType)) {
+        if (isNotAllowedImage(contentType)) {
 
             imageStorageService.deleteImage(image.getObjectKey());
 
@@ -134,7 +151,12 @@ public class ImageService {
         bannerRepository.save(banner);
     }
 
-    private Boolean isAllowedImage(String contentType) {
-        return true;
+    private boolean isNotAllowedImage(String contentType) {
+        if (contentType == null || contentType.isBlank()) {
+            return true;
+        }
+
+        String normalized = contentType.split(";")[0].trim().toLowerCase(Locale.ROOT);
+        return !ALLOWED_IMAGE_TYPES.contains(normalized);
     }
 }

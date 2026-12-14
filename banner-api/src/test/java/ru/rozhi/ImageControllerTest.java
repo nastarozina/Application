@@ -162,6 +162,7 @@ public class ImageControllerTest extends BaseControllerTest {
 
         mockMvc.perform(
                 post("/{bannerId}/images/{imageId}/complete", bannerId, uploadUrlResponse1.imageId())
+                        .header("X-User-Id", "owner-1")
                         .contentType(MediaType.APPLICATION_JSON)
                 ).andExpect(status().isOk());
 
@@ -182,6 +183,7 @@ public class ImageControllerTest extends BaseControllerTest {
 
         mockMvc.perform(
                 post("/{bannerId}/images/{imageId}/complete", bannerId, uploadUrlResponse2.imageId())
+                        .header("X-User-Id", "owner-1")
                         .contentType(MediaType.APPLICATION_JSON)
                 ).andExpect(status().isOk());
 
@@ -247,6 +249,7 @@ public class ImageControllerTest extends BaseControllerTest {
             mockMvc.perform(
                             post("/{bannerId}/images/{imageId}/complete",
                                     bannerId, uploaded[i].imageId())
+                                    .header("X-User-Id", "owner-1")
                                     .contentType(MediaType.APPLICATION_JSON)
                     )
                     .andExpect(status().isOk());

@@ -78,5 +78,18 @@
         "description": "Administrator"
       }
     ]
-  }
+  },
+  "users": [
+    {
+      "username": "service-account-auth-api",
+      "enabled": true,
+      "serviceAccountClientId": "auth-api",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "manage-users"
+        ]
+      }
+    }
+  ]
 }
