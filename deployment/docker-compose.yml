@@ -84,31 +84,31 @@ services:
       - keycloak-network
       - gateway-keycloak
 
-# ============================================================ 
-# INBOUND GATEWAY 
-# ============================================================ 
-    
+    # ============================================================
+    # INBOUND GATEWAY
+    # ============================================================
+
   inbound-gateway:
-      image: inbound-gateway:0.1.0-SNAPSHOT
-      container_name: inbound-gateway
-      restart: unless-stopped
-      ports:
-          - "8080:8080"
+    image: nastyachudik/inbound-gateway:0.1.0-SNAPSHOT
+    container_name: inbound-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
 
-      environment:
-          KEYCLOAK_REALM: test
-          ISSUER_URI: http://localhost:8080/api/auth/realms/test
-          JWK_SET_URI: http://keycloak/realms/test/protocol/openid-connect/certs
-          SERVER_PORT: 8080
+    environment:
+      KEYCLOAK_REALM: test
+      ISSUER_URI: http://localhost:8080/api/auth/realms/test
+      JWK_SET_URI: http://keycloak/realms/test/protocol/openid-connect/certs
+      SERVER_PORT: 8080
 
-      depends_on:
-          keycloak:
-              condition: service_started
+    depends_on:
+      keycloak:
+        condition: service_started
 
-      networks:
-          - gateway-keycloak
-          - gateway-network
-          - minio-network
+    networks:
+      - gateway-keycloak
+      - gateway-network
+      - minio-network
 
   # ============================================================
   # MinIO
@@ -172,7 +172,7 @@ services:
   # ============================================================
 
   banner-api:
-    image: banner-api:0.1.1-SNAPSHOT
+    image: nastyachudik/banner-api:0.1.1-SNAPSHOT
     container_name: banner-api
     restart: unless-stopped
 
@@ -205,7 +205,7 @@ services:
   # ============================================================
 
   category-api:
-    image: category-api:0.1.0-SNAPSHOT
+    image: nastyachudik/category-api:0.1.0-SNAPSHOT
     container_name: category-api
     restart: unless-stopped
 
@@ -228,7 +228,7 @@ services:
   # ============================================================
 
   chat-api:
-    image: chat-api:0.1.0-SNAPSHOT
+    image: nastyachudik/chat-api:0.1.0-SNAPSHOT
     container_name: chat-api
     restart: unless-stopped
 
@@ -250,7 +250,7 @@ services:
   # ============================================================
 
   user-api:
-    image: user-api:0.1.0-SNAPSHOT
+    image: nastyachudik/user-api:0.1.0-SNAPSHOT
     container_name: user-api
     restart: unless-stopped
 
@@ -284,18 +284,18 @@ volumes:
 # ==============================================================
 
 networks:
-    keycloak-network: 
-        name: keycloak-network 
-        driver: bridge
-    gateway-keycloak: 
-        name: gateway-keycloak 
-        driver: bridge 
-    gateway-network: 
-        name: gateway-network 
-        driver: bridge
-    infra-network:
-        name: infra-network 
-        driver: bridge
-    minio-network:
-        name: minio-network 
-        driver: bridge
+  keycloak-network:
+    name: keycloak-network
+    driver: bridge
+  gateway-keycloak:
+    name: gateway-keycloak
+    driver: bridge
+  gateway-network:
+    name: gateway-network
+    driver: bridge
+  infra-network:
+    name: infra-network
+    driver: bridge
+  minio-network:
+    name: minio-network
+    driver: bridge
