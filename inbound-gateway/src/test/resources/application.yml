@@ -4,6 +4,10 @@ server:
     threads:
       max: 200
 
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+
 spring:
   application:
     name: inbound-gateway
